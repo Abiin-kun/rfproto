@@ -1,0 +1,20 @@
+{
+  "name": "chess-coach",
+  "version": "1.0.0",
+  "description": "Local chess game review: import from chess.com, analyze with Stockfish on your PC, learn from your mistakes.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js --open",
+    "serve": "node server.js",
+    "test": "node --test --test-concurrency=1"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "chessground": "^9.2.1",
+    "stockfish": "^19.0.1"
+  }
+}
