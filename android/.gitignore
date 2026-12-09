@@ -6,3 +6,6 @@
 *.iml
 *.apk
 *.aar
+# Signing keys stay out of the repository.
+*.jks
+*.keystore

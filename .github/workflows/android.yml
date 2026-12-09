@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [android-testing]
+    # A tag such as android-v0.1.0 also publishes a GitHub release with the APK.
+    tags: ["android-v*"]
     paths:
       - "android/**"
       - ".github/workflows/android.yml"
@@ -126,8 +128,35 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
             "platforms;android-36" "build-tools;35.0.0" "ndk;28.2.13676358" > /dev/null
 
+      # Optional, from repository secrets (see android/README.md). Not on pull
+      # requests, so code under review never runs with the signing key.
+      - name: Prepare release signing key
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "RFPROTO_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "No ANDROID_KEYSTORE_BASE64 secret: building the debug APK only."
+          fi
+
       - name: Build, lint and test
-        run: gradle --no-daemon assembleDebug lintDebug testDebugUnitTest
+        env:
+          RFPROTO_KEYSTORE_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+          RFPROTO_KEY_ALIAS: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEY_ALIAS || '' }}
+          RFPROTO_KEY_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEY_PASSWORD || '' }}
+        run: |
+          tasks="assembleDebug lintDebug testDebugUnitTest"
+          if [ -n "${RFPROTO_KEYSTORE:-}" ]; then
+            tasks="$tasks assembleRelease"
+          fi
+          gradle --no-daemon $tasks
+
+      - name: Remove release signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Upload lint report
         if: always()
@@ -137,11 +166,53 @@ jobs:
           path: android/app/build/reports/lint-results-debug.html
           if-no-files-found: ignore
 
-      # A debug build for testing, signed with this run's throwaway key: a
-      # build from another run cannot update it without uninstalling first.
-      - name: Upload APK
+      # Signed with this run's throwaway debug key: a build from another run
+      # cannot update it without uninstalling first.
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: rfproto-companion-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
+
+      # Signed with the stable key from the repository secrets, if set.
+      - name: Upload release APK
+        if: env.RFPROTO_KEYSTORE
+        uses: actions/upload-artifact@v4
+        with:
+          name: rfproto-companion-release
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/android-v')
+    needs: [core, e2e, app]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rfproto-companion-*
+          path: apk
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          files=()
+          for kind in release debug; do
+            src="apk/rfproto-companion-$kind/app-$kind.apk"
+            if [ -f "$src" ]; then
+              dst="rfproto-companion-${TAG#android-}-$kind.apk"
+              mv "$src" "$dst"
+              files+=("$dst")
+            fi
+          done
+          [ ${#files[@]} -gt 0 ] || { echo "no APK was built"; exit 1; }
+          gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
+            --prerelease --title "rfproto companion ${TAG#android-}" \
+            --notes "Android companion app for rfproto, built from ${GITHUB_SHA}. Not yet tested on a real phone; see android/README.md. The -release APK (if present) is signed with the project's stable key and installs over earlier release builds; the -debug APK is signed with a one-off key."

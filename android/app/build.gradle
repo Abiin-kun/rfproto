@@ -7,6 +7,11 @@ plugins {
 def prebuiltAar = providers.gradleProperty('rfphone.aar')
 def boundAar = layout.buildDirectory.file('gomobile/rfphone.aar')
 
+// Release builds are signed only when a keystore is given, so that every
+// build installs over the previous one (keeping the pairing). CI passes it
+// from repository secrets; see README.md.
+def releaseKeystore = providers.environmentVariable('RFPROTO_KEYSTORE')
+
 android {
     namespace = 'rfproto.companion'
     compileSdk = 36
@@ -26,6 +31,17 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        if (releaseKeystore.present) {
+            release {
+                storeFile = file(releaseKeystore.get())
+                storePassword = providers.environmentVariable('RFPROTO_KEYSTORE_PASSWORD').getOrElse('')
+                keyAlias = providers.environmentVariable('RFPROTO_KEY_ALIAS').getOrElse('')
+                keyPassword = providers.environmentVariable('RFPROTO_KEY_PASSWORD').getOrElse('')
+            }
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -36,6 +52,9 @@ android {
             // The privileged server reaches hidden framework APIs by name;
             // shrinking is left off so nothing it needs can be stripped.
             minifyEnabled = false
+            if (releaseKeystore.present) {
+                signingConfig = signingConfigs.release
+            }
         }
     }
 

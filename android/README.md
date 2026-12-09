@@ -67,8 +67,9 @@ sources.
 
 ## Use
 
-1. Install the APK (see [Build](#build), or the `rfproto-companion-debug`
-   artifact of the *Android companion* workflow) and open **rfproto companion**.
+1. Install the APK (from the repository's releases or workflow runs, see
+   [Builds on GitHub](#builds-on-github), or [build it](#build)) and open
+   **rfproto companion**.
 2. On the PC, start rfproto as the [usage guide](../wiki/Usage.md) describes.
    It shows a pairing QR code.
 3. In the app, tap **Scan pairing QR** (or **Paste code** with the QR's text).
@@ -123,6 +124,39 @@ needs `ffmpeg` with libx264 and libopus):
 cd android/core
 go test ./...
 RFPROTO_BIN=/path/to/rfproto go test -run TestRfprotoEndToEnd -v .
+```
+
+### Builds on GitHub
+
+The *Android companion* workflow builds the app for every push to
+`android-testing` and every pull request. Each run keeps the APK as an artifact
+named `rfproto-companion-debug` (a zip; downloading it needs a GitHub sign-in).
+
+That debug APK is signed with a key made for that one run, so Android refuses
+to install a later build over it: you would have to uninstall first, which
+forgets the pairing. For builds that update each other, give the workflow a
+stable key once:
+
+```sh
+keytool -genkeypair -keystore rfproto-release.jks -alias rfproto \
+  -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 rfproto-release.jks
+```
+
+Add these repository secrets (Settings, Secrets and variables, Actions):
+`ANDROID_KEYSTORE_BASE64` (the base64 text), `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` (`rfproto`) and `ANDROID_KEY_PASSWORD` (the same password:
+keytool's default PKCS12 keystores use one password for both). Runs on pushes
+then also keep `rfproto-companion-release`, signed with that key; pull requests
+never get it. Keep the `.jks` file and its password private and backed up,
+outside the repository: without them, an update needs an uninstall again.
+
+Pushing a tag named `android-v` and a version publishes a GitHub pre-release
+with the APKs attached, once all checks pass:
+
+```sh
+git tag android-v0.1.0
+git push origin android-v0.1.0
 ```
 
 ## What is tested
