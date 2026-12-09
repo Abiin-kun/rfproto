@@ -1,0 +1,85 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The Go core (../core) is bound into an AAR with gomobile. Pass
+// -Prfphone.aar=/path/to/rfphone.aar to use a prebuilt one instead.
+def prebuiltAar = providers.gradleProperty('rfphone.aar')
+def boundAar = layout.buildDirectory.file('gomobile/rfphone.aar')
+
+android {
+    namespace = 'rfproto.companion'
+    compileSdk = 36
+    // Only gomobile uses the NDK; the app has no native code of its own.
+    ndkVersion = '28.2.13676358'
+
+    defaultConfig {
+        applicationId = 'rfproto.companion'
+        minSdk = 30
+        targetSdk = 36
+        versionCode = 1
+        versionName = '0.1.0'
+    }
+
+    buildFeatures {
+        aidl = true
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildTypes {
+        release {
+            // The privileged server reaches hidden framework APIs by name;
+            // shrinking is left off so nothing it needs can be stripped.
+            minifyEnabled = false
+        }
+    }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = false
+    }
+}
+
+def goBind = tasks.register('goBind', Exec) {
+    description = 'Builds the rfphone Go core into an AAR with gomobile.'
+    def core = rootProject.file('core')
+    inputs.files(fileTree(core) {
+        include '*.go', 'go.mod', 'go.sum', 'bind.sh'
+        exclude '*_test.go'
+    })
+    outputs.file(boundAar)
+    workingDir core
+    commandLine 'sh', 'bind.sh', boundAar.get().asFile.absolutePath
+    doFirst {
+        environment 'ANDROID_HOME', android.sdkDirectory.absolutePath
+        environment 'ANDROID_NDK_HOME', android.ndkDirectory.absolutePath
+    }
+}
+
+dependencies {
+    if (prebuiltAar.present) {
+        implementation files(prebuiltAar.get())
+    } else {
+        implementation files(boundAar).builtBy(goBind)
+    }
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+    // Shizuku's classes carry androidx.annotation annotations but only bring
+    // the library at runtime; this matches that version so javac can read them.
+    //noinspection GradleDependency
+    compileOnly 'androidx.annotation:annotation:1.3.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    // android.jar's org.json is a stub on the JVM; tests use the real one.
+    testImplementation 'org.json:json:20260814'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">rfproto companion</string>
+    <string name="desktop_label">rfproto desktop</string>
+    <string name="channel_name">PC connection</string>
+
+    <string name="no_pc">No PC paired yet. Run rfproto on the PC and scan its pairing QR code.</string>
+    <string name="pc_paired">PC: %1$s (paired)</string>
+    <string name="pc_unpaired">PC: %1$s (pairs on the first connection)</string>
+    <string name="scan">Scan pairing QR</string>
+    <string name="paste">Paste code</string>
+    <string name="forget">Forget PC</string>
+    <string name="forget_confirm">Forget this PC? To connect again you will need a fresh pairing QR code from it.</string>
+    <string name="scan_prompt">Scan the pairing QR code rfproto shows on the PC</string>
+    <string name="paste_title">Pairing code</string>
+    <string name="paste_hint">The text of the pairing QR code (starts with motorolardpconnection)</string>
+    <string name="invalid_code">Not a usable pairing code</string>
+    <string name="paired_saved">PC saved. Tap Connect.</string>
+    <string name="paired_reconnect">PC saved. Disconnect and connect again to use it.</string>
+
+    <string name="mode_title">How the phone gets display access</string>
+    <string name="mode_shizuku">Shizuku (no root)</string>
+    <string name="mode_root">Root (Magisk, KernelSU, APatch)</string>
+    <string name="mode_help">Apps run on their own virtual displays, not by mirroring the phone screen. Root runs the helper as the system user, so apps that block screenshots (FLAG_SECURE) still show. With Shizuku they show black, and on Android 11 and 12 some apps may open on the phone instead. On Android 13 and newer the PC windows are meant to keep running while the phone is locked. Hardware-protected video (DRM, e.g. Netflix) may stay black in both modes.</string>
+
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="state_label">State: %1$s</string>
+    <string name="log_title">Log</string>
+
+    <string name="state_starting">Starting…</string>
+    <string name="state_starting_root">Starting the helper with root (answer the root prompt if one appears)</string>
+    <string name="state_starting_shizuku">Starting the helper with Shizuku</string>
+    <string name="state_connecting">Connecting to the PC…</string>
+    <string name="state_pairing">Pairing with the PC…</string>
+    <string name="state_connected">Connected to the PC</string>
+    <string name="state_retrying">Reconnecting to the PC…</string>
+
+    <string name="error_not_paired">Pair with a PC first.</string>
+    <string name="error_server_lost">The display helper stopped: %1$s</string>
+    <string name="warn_not_secure">Note: this helper cannot create secure displays, so apps that block screenshots will show black on the PC. Root mode avoids this.</string>
+    <string name="shizuku_denied">Allow this app in Shizuku to use Shizuku mode.</string>
+
+    <string name="desktop_hint">Open apps here or from the PC\'s app list.</string>
+    <string name="desktop_not_connected">The phone is not connected to the PC.</string>
+</resources>

@@ -67,6 +67,35 @@ terms from a project family or from this table. Go code is normally compiled
 into the executable, so its binary redistribution obligations apply even if
 no module source directory is shipped.
 
+## Android companion app
+
+The app in `android/` is original rfproto code under the MIT license. Its APK
+links third-party code that keeps its own license. Checked against the license
+files or Maven POMs of the listed versions:
+
+| Component | Version | License | Where |
+| --- | --- | --- | --- |
+| `github.com/pion/webrtc/v4` and the other `github.com/pion/*` modules in `android/core/go.mod` | as in `go.mod` | MIT; some modules also include CC0-1.0 or BSD-3-Clause portions (see each module's `LICENSES/`) | Go core |
+| `github.com/gorilla/websocket` | `v1.5.3` | BSD-2-Clause | Go core |
+| `github.com/google/uuid` | `v1.6.0` | BSD-3-Clause | Go core |
+| `github.com/wlynxg/anet` | `v0.0.5` | BSD-3-Clause; contains code from the Go project (BSD-3-Clause) | Go core |
+| `golang.org/x/crypto`, `x/net`, `x/sys` | as in `go.mod` | BSD-3-Clause | Go core |
+| `golang.org/x/mobile` (gobind runtime) | as in `go.mod` | BSD-3-Clause | Go core binding |
+| Go runtime and standard library | build toolchain | BSD-3-Clause | Go core |
+| `dev.rikka.shizuku:api`, `provider`, `aidl`, `shared` | `13.1.5` | MIT | Shizuku client |
+| `androidx.annotation:annotation` | `1.3.0` | Apache-2.0 | Brought in by Shizuku |
+| `com.journeyapps:zxing-android-embedded` | `4.3.0` | Apache-2.0 | QR scanner |
+| `com.google.zxing:core` | `3.4.1` | Apache-2.0 | QR scanner |
+
+The published Apache-2.0 artifacts above contain no NOTICE file. Test-only
+dependencies (JUnit 4.13.2, EPL-1.0; Hamcrest 1.3, BSD-3-Clause; `org.json`,
+public domain) are not in the APK. The app talks to the separately installed
+Shizuku app and does not include it. The privileged helper follows the
+technique of scrcpy (Apache-2.0) but contains none of its code.
+
+The Go core is compiled into `libgojni.so` inside the APK, so its notices apply
+to every APK distributed, as described for Go code above.
+
 ## Before distributing binaries
 
 A source license and permission to redistribute a linked executable are

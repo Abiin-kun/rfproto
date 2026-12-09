@@ -42,9 +42,10 @@ type Platform interface {
 	// AudioUnavailable returns "" if phone audio can be streamed now, or the
 	// reason it cannot.
 	AudioUnavailable() string
-	// OpenDisplay creates a virtual display of exactly width x height and an
-	// H.264 encoder for it, then launches pkg/cmp on it (desktop when pkg is
-	// empty). Answer with DisplayReady or DisplayFailed.
+	// OpenDisplay creates a virtual display of width x height and an H.264
+	// encoder for it, then launches pkg/cmp on it (desktop when pkg is empty).
+	// Answer with DisplayReady, giving the size actually used (an encoder may
+	// support only a smaller one), or DisplayFailed.
 	OpenDisplay(id int64, width, height, dpi int32, pkg, cmp string, userID int32)
 	// ResizeDisplay resizes the display and its encoder. Answer with
 	// DisplayResized or DisplayResizeFailed.

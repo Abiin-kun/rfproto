@@ -25,5 +25,8 @@ implemented. Webcam, reverse microphone capture, file access, and PC control are
 not implemented. Experimental screen-share probes are not a usable
 screen-mirroring feature. Some app icons are generated tiles.
 
+Phones without Ready For or Smart Connect can try the experimental, not yet
+phone-tested [Android companion app](../android/README.md).
+
 Use a trusted LAN. Keep pairing QR codes, keys, phone metadata, and runtime state
 private; see [Installation](Installation.md#keep-runtime-state-private).

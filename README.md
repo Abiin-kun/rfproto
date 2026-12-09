@@ -16,6 +16,13 @@ Webcam, reverse microphone capture, file access, and PC control are not
 implemented. Experimental screen-share protocol probes are not a working
 screen-mirroring feature. Some app icons use generated tiles.
 
+## Other Android phones
+
+[android/](android/README.md) holds an experimental open companion app that
+lets any Android 11+ phone with Shizuku or root connect to rfproto, each app in
+its own window as on a Ready For phone. Its protocol core is tested against
+rfproto; the app itself has not yet been tested on a real phone.
+
 ## Install on Linux
 
 Build requirements:
