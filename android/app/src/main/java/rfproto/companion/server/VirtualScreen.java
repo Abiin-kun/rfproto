@@ -202,6 +202,10 @@ final class VirtualScreen {
 
     /** Resizes the display and replaces its encoder; returns {width, height}. */
     int[] resize(int w, int h, int dpi) throws ScreenException {
+        if (display == null || encoder == null) {
+            // An earlier resize lost the encoder; the display is ending.
+            throw new ScreenException(CODE_ENCODER_LOST, "the display has no encoder");
+        }
         int[] size = null;
         for (android.media.MediaCodecInfo info : VideoEncoder.encoders()) {
             if (info.getName().equals(codec)) {

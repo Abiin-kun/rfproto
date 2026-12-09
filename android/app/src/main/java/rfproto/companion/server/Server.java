@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -65,9 +66,9 @@ final class Server implements InputInjector.Host {
     private final Caps caps;
     private final DisplayManager displayManager;
     private final Handler handler;
-    private final ExecutorService control = Executors.newSingleThreadExecutor(r -> new Thread(r, "rf-control"));
-    private final ExecutorService input = Executors.newSingleThreadExecutor(r -> new Thread(r, "rf-input"));
-    private final ExecutorService launcher = Executors.newSingleThreadExecutor(r -> new Thread(r, "rf-launch"));
+    private final ExecutorService control = Executors.newSingleThreadExecutor(thread("rf-control"));
+    private final ExecutorService input = Executors.newSingleThreadExecutor(thread("rf-input"));
+    private final ExecutorService launcher = Executors.newSingleThreadExecutor(thread("rf-launch"));
     private final Map<Long, VirtualScreen> screens = new ConcurrentHashMap<>();
     private final InputInjector injector = new InputInjector(this);
     private final AtomicBoolean closed = new AtomicBoolean();
@@ -91,6 +92,22 @@ final class Server implements InputInjector.Host {
         HandlerThread t = new HandlerThread("rf-display");
         t.start();
         this.handler = new Handler(t.getLooper());
+    }
+
+    /**
+     * Threads whose failure is logged instead of reaching app_process's
+     * default handler, which would kill the server and every display with it.
+     * The executor replaces the thread for its next task.
+     */
+    private ThreadFactory thread(String name) {
+        return r -> {
+            Thread t = new Thread(r, name);
+            t.setUncaughtExceptionHandler((th, e) -> {
+                Log.e(TAG, name + " failed", e);
+                log("internal error on " + name + ": " + e);
+            });
+            return t;
+        };
     }
 
     /** Creates a server on a connection; call {@link #start()} to run it. */

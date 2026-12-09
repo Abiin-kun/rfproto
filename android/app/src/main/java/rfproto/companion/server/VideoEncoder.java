@@ -234,10 +234,12 @@ final class VideoEncoder {
                     }
                 }
                 codec.releaseOutputBuffer(index, false);
-            } catch (IllegalStateException e) {
+            } catch (RuntimeException e) {
+                // Usually MediaCodec.CodecException; anything else still ends
+                // only this stream, not the whole server.
                 if (running) {
                     running = false;
-                    sink.failed("the video encoder stopped: " + e.getMessage());
+                    sink.failed("the video encoder stopped: " + e);
                 }
                 return;
             } catch (IOException e) {
