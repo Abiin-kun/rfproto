@@ -165,7 +165,10 @@ git push origin android-v0.1.0
   for a phone, pairs with a real rfproto, lists apps, streams H.264 video and
   Opus audio that rfproto decodes, and reconnects.
 - The app: it builds, passes Android lint and its unit tests (the helper's
-  message framing and input validation).
+  message framing and input validation), and [tools/linkcheck.py](tools/linkcheck.py)
+  confirms that every class its code calls exists in the APK or in Android.
+  That check was added after the QR scanner crashed on first use for lack of a
+  library it needs.
 - Not tested: anything on a phone or emulator. That includes Shizuku and root
   start-up, virtual displays, the encoder, input, audio capture and DRM
   behavior. The table above describes what the Android sources say should

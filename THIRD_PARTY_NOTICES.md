@@ -83,15 +83,20 @@ files or Maven POMs of the listed versions:
 | `golang.org/x/mobile` (gobind runtime) | as in `go.mod` | BSD-3-Clause | Go core binding |
 | Go runtime and standard library | build toolchain | BSD-3-Clause | Go core |
 | `dev.rikka.shizuku:api`, `provider`, `aidl`, `shared` | `13.1.5` | MIT | Shizuku client |
-| `androidx.annotation:annotation` | `1.3.0` | Apache-2.0 | Brought in by Shizuku |
 | `com.journeyapps:zxing-android-embedded` | `4.3.0` | Apache-2.0 | QR scanner |
 | `com.google.zxing:core` | `3.4.1` | Apache-2.0 | QR scanner |
+| `androidx.core:core` | `1.18.0` | Apache-2.0 | Needed by the QR scanner |
+| Other AndroidX libraries that `androidx.core` brings (`annotation`, `annotation-experimental`, `arch.core`, `collection`, `concurrent-futures`, `core-viewtree`, `interpolator`, `lifecycle`, `profileinstaller`, `startup-runtime`, `tracing`, `versionedparcelable`) | as resolved by Gradle | Apache-2.0 | Brought in by `androidx.core` |
+| `org.jetbrains.kotlin:kotlin-stdlib`, `org.jetbrains.kotlinx:kotlinx-coroutines-*`, `org.jetbrains:annotations` | as resolved by Gradle | Apache-2.0 | Brought in by AndroidX |
+| `com.google.guava:listenablefuture`, `org.jspecify:jspecify` | `1.0`, `1.0.0` | Apache-2.0 | Brought in by AndroidX |
 
-The published Apache-2.0 artifacts above contain no NOTICE file. Test-only
-dependencies (JUnit 4.13.2, EPL-1.0; Hamcrest 1.3, BSD-3-Clause; `org.json`,
-public domain) are not in the APK. The app talks to the separately installed
-Shizuku app and does not include it. The privileged helper follows the
-technique of scrcpy (Apache-2.0) but contains none of its code.
+`gradle :app:dependencies --configuration releaseRuntimeClasspath` in
+`android/` lists the exact resolved versions. None of the published Apache-2.0
+artifacts above contains a NOTICE file. Test-only dependencies (JUnit 4.13.2,
+EPL-1.0; Hamcrest 1.3, BSD-3-Clause; `org.json`, public domain) are not in the
+APK. The app talks to the separately installed Shizuku app and does not include
+it. The privileged helper follows the technique of scrcpy (Apache-2.0) but
+contains none of its code.
 
 The Go core is compiled into `libgojni.so` inside the APK, so its notices apply
 to every APK distributed, as described for Go code above.

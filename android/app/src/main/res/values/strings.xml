@@ -15,6 +15,7 @@
     <string name="paste_title">Pairing code</string>
     <string name="paste_hint">The text of the pairing QR code (starts with motorolardpconnection)</string>
     <string name="invalid_code">Not a usable pairing code</string>
+    <string name="camera_denied">Scanning needs the camera. Allow it in this app\'s settings, or use Paste code.</string>
     <string name="paired_saved">PC saved. Tap Connect.</string>
     <string name="paired_reconnect">PC saved. Disconnect and connect again to use it.</string>
 

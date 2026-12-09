@@ -16,6 +16,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.zxing.client.android.Intents;
 import com.journeyapps.barcodescanner.ScanIntentResult;
 import com.journeyapps.barcodescanner.ScanOptions;
 
@@ -136,6 +137,8 @@ public final class MainActivity extends Activity {
         String text = ScanIntentResult.parseActivityResult(resultCode, data).getContents();
         if (text != null) {
             importInvite(text);
+        } else if (data != null && data.getBooleanExtra(Intents.Scan.MISSING_CAMERA_PERMISSION, false)) {
+            Toast.makeText(this, R.string.camera_denied, Toast.LENGTH_LONG).show();
         }
     }
 

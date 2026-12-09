@@ -154,6 +154,14 @@ jobs:
           fi
           gradle --no-daemon $tasks
 
+      # A library calling another it does not declare builds fine and then
+      # crashes on the phone (the QR scanner did); this catches that here.
+      - name: Check for missing classes
+        run: |
+          python3 tools/linkcheck.py app/build/outputs/apk/debug/app-debug.apk \
+            "$ANDROID_HOME/platforms/android-36/android.jar" \
+            "$ANDROID_HOME/build-tools/35.0.0/dexdump"
+
       - name: Remove release signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
