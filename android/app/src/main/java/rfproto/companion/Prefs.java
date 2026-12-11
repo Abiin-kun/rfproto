@@ -46,4 +46,13 @@ final class Prefs {
     void setMode(String mode) {
         sp.edit().putString("mode", mode).apply();
     }
+
+    /** Whether phone sound is sent to the PC (which mutes media on the phone meanwhile). */
+    boolean pcAudio() {
+        return sp.getBoolean("pcAudio", true);
+    }
+
+    void setPcAudio(boolean on) {
+        sp.edit().putBoolean("pcAudio", on).apply();
+    }
 }

@@ -49,6 +49,8 @@ certificate and the pairing key.
 | Apps in their own PC windows | Yes | Yes, but some apps open on the phone instead | Yes | Yes |
 | Apps that block screenshots (FLAG_SECURE: banking, some video apps) | Black | Black | Shown | Shown |
 | PC windows keep running while the phone is locked | Yes\* | No | Yes\* | No |
+| Clicking a PC window leaves the phone's own app in front | Android 14+ | No | Android 14+ | No |
+| The phone's on-screen keyboard stays closed when you type in a PC window | Yes | No | Yes | Android 12 only |
 | Hardware DRM video (Netflix and similar) | Expect black | Expect black | May still be black | May still be black |
 
 Root mode runs the helper as the system user, which Android trusts to show
@@ -64,6 +66,14 @@ that the helper keeps awake. Before Android 13, locking the phone pauses the
 apps on every display, and the PC windows freeze until it is unlocked. Whether
 the power button also turns these displays off was checked only in Android 14's
 sources.
+
+Phones before Android 14 have a single focused screen, and keyboard input goes
+to it. So there, clicking a PC window moves focus off the phone screen. The app
+in front on the phone stops being the top app (some camera apps then pause
+their preview) and the phone's own keys, such as volume, go to the PC window,
+until you touch the phone screen again. From Android 14 on, each PC window
+keeps its own focus and clicking it leaves the phone alone. Opening an app on
+the PC still moves focus there, until you touch the phone screen.
 
 ## Use
 
@@ -88,9 +98,18 @@ returns to it; the phone's own home screen is not shown on the PC.
 
 - Typing text that a key map cannot express (emoji, other scripts) goes through
   the phone's clipboard, replacing what was there.
-- While phone audio plays on the PC, the phone's own speaker is silent.
-- Power, app switcher, assistant and similar system keys from the PC are
-  ignored, so the PC cannot lock or control the phone itself.
+- While a PC window is open, Android plays media sound (videos, music, games)
+  on the PC and not on the phone, for apps on the phone screen too. Turn off
+  **Play phone sound on the PC** in the app to keep it on the phone; the change
+  applies once all PC windows are closed.
+- Each PC window keeps one of the phone's hardware video encoders busy, and
+  Android cannot take it back for another app. Phones have few, so the camera
+  may fail to record video while PC windows are open. Closing them frees the
+  encoders.
+- Only typing, editing, navigation, function, numpad, volume and media keys
+  reach the phone. Power, camera, call, microphone mute, screenshot, Meta
+  (Windows), app-launch, assistant and similar keys from the PC are dropped,
+  because Android acts on them for the whole phone.
 - One PC at a time. Webcam, microphone, file access and screen sharing are not
   implemented, as in rfproto.
 
@@ -165,7 +184,7 @@ git push origin android-v0.1.0
   for a phone, pairs with a real rfproto, lists apps, streams H.264 video and
   Opus audio that rfproto decodes, and reconnects.
 - The app: it builds, passes Android lint and its unit tests (the helper's
-  message framing and input validation), and [tools/linkcheck.py](tools/linkcheck.py)
+  message framing, input validation and PC key filter), and [tools/linkcheck.py](tools/linkcheck.py)
   confirms that every class its code calls exists in the APK or in Android.
   That check was added after the QR scanner crashed on first use for lack of a
   library it needs.

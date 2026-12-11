@@ -13,6 +13,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -72,6 +73,10 @@ public final class MainActivity extends Activity {
         mode.check(Prefs.MODE_ROOT.equals(prefs.mode()) ? R.id.mode_root : R.id.mode_shizuku);
         mode.setOnCheckedChangeListener((g, id) ->
                 prefs.setMode(id == R.id.mode_root ? Prefs.MODE_ROOT : Prefs.MODE_SHIZUKU));
+
+        Switch pcAudio = findViewById(R.id.pc_audio);
+        pcAudio.setChecked(prefs.pcAudio());
+        pcAudio.setOnCheckedChangeListener((b, on) -> prefs.setPcAudio(on));
 
         Shizuku.addRequestPermissionResultListener(shizukuResult);
     }

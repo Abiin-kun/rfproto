@@ -82,6 +82,19 @@
             android:text="@string/mode_help"
             android:textAppearance="@android:style/TextAppearance.DeviceDefault.Small" />
 
+        <Switch
+            android:id="@+id/pc_audio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/pc_audio" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/pc_audio_help"
+            android:textAppearance="@android:style/TextAppearance.DeviceDefault.Small" />
+
         <Button
             android:id="@+id/connect"
             android:layout_width="match_parent"

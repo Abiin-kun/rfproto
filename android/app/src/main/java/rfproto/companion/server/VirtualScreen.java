@@ -112,15 +112,22 @@ final class VirtualScreen {
         if (sdk >= 33) {
             base |= Hidden.FLAG_TOUCH_FEEDBACK_DISABLED;
         }
-        // TRUSTED lets apps open their own activities here and keeps input
-        // focus per display; OWN_DISPLAY_GROUP gives the display its own power
-        // state, so it stays on while the phone screen is off.
+        // TRUSTED lets apps open their own activities here; OWN_DISPLAY_GROUP
+        // gives the display its own power state, so it stays on while the
+        // phone screen is off.
         int trusted = Hidden.FLAG_TRUSTED;
         if (sdk >= 31) {
             trusted |= Hidden.FLAG_OWN_DISPLAY_GROUP;
         }
         if (sdk >= 34) {
-            trusted |= Hidden.FLAG_OWN_FOCUS;
+            // OWN_FOCUS: the display keeps its own focused window, so PC
+            // keyboard input reaches it. STEAL_TOP_FOCUS_DISABLED: clicking it
+            // does not take focus from the phone's own screen, where the app
+            // in front (a camera, say) would otherwise stop being the top app
+            // and the phone's volume and other keys would go to the PC window.
+            // Opening an app here still moves focus here, until the phone
+            // screen is touched.
+            trusted |= Hidden.FLAG_OWN_FOCUS | Hidden.FLAG_STEAL_TOP_FOCUS_DISABLED;
         }
         if (sdk >= 33 && caps.unlocked) {
             trusted |= Hidden.FLAG_ALWAYS_UNLOCKED;
@@ -146,7 +153,10 @@ final class VirtualScreen {
                 server.screenEnded(id, CODE_GENERIC, "the phone stopped the display");
             }
         };
-        String name = desktop ? "rfproto desktop" : "rfproto app " + id;
+        // A fixed name: Android 12 to 14 save the IME policy set below under
+        // the display's name and index, so a name per window would add a
+        // saved entry for every window ever opened.
+        String name = desktop ? "rfproto desktop" : "rfproto app";
         RuntimeException last = null;
         for (int flags : attempts) {
             try {
@@ -162,6 +172,9 @@ final class VirtualScreen {
                 displayId = display.getDisplay().getDisplayId();
                 server.log("display " + displayId + " " + width + "x" + height + "@" + dpi
                         + " flags 0x" + Integer.toHexString(flags) + " encoder " + codec);
+                if ((flags & Hidden.FLAG_TRUSTED) != 0) {
+                    hideSoftKeyboard();
+                }
                 holdAwake((flags & Hidden.FLAG_OWN_DISPLAY_GROUP) != 0);
                 return;
             }
@@ -171,6 +184,24 @@ final class VirtualScreen {
                     "this phone refused to create a virtual display: " + last.getMessage());
         }
         throw new ScreenException(CODE_GENERIC, "the virtual display could not be created");
+    }
+
+    /**
+     * Without this, a text field in a PC window opens the phone's on-screen
+     * keyboard on the phone screen. Typing from the PC does not need it: keys
+     * arrive as key events. Android allows this only on trusted displays, from
+     * Android 12 on; on older or untrusted ones the keyboard may still appear.
+     */
+    private void hideSoftKeyboard() {
+        if (Build.VERSION.SDK_INT < 31) {
+            return;
+        }
+        try {
+            Hidden.setDisplayImePolicy(displayId, Hidden.IME_POLICY_HIDE);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            server.log("display " + displayId + ": could not hide the phone keyboard (" + e
+                    + "); it may open on the phone when a PC text field is clicked");
+        }
     }
 
     /**

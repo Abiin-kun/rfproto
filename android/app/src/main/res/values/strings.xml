@@ -24,6 +24,9 @@
     <string name="mode_root">Root (Magisk, KernelSU, APatch)</string>
     <string name="mode_help">Apps run on their own virtual displays, not by mirroring the phone screen. Root runs the helper as the system user, so apps that block screenshots (FLAG_SECURE) still show. With Shizuku they show black, and on Android 11 and 12 some apps may open on the phone instead. On Android 13 and newer the PC windows are meant to keep running while the phone is locked. Hardware-protected video (DRM, e.g. Netflix) may stay black in both modes.</string>
 
+    <string name="pc_audio">Play phone sound on the PC</string>
+    <string name="pc_audio_help">When this is on and a PC window is open, Android plays media sound (videos, music, games) on the PC instead of the phone, for apps on the phone screen too. Turn it off to keep that sound on the phone. A change applies once all PC windows have been closed.</string>
+
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect</string>
     <string name="state_label">State: %1$s</string>

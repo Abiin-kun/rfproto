@@ -39,9 +39,14 @@ final class Hidden {
     static final int FLAG_ALWAYS_UNLOCKED = 1 << 12; // API 33
     static final int FLAG_TOUCH_FEEDBACK_DISABLED = 1 << 13; // API 33
     static final int FLAG_OWN_FOCUS = 1 << 14; // API 34
+    // Needs TRUSTED and OWN_FOCUS, else Android ignores it.
+    static final int FLAG_STEAL_TOP_FOCUS_DISABLED = 1 << 16; // API 34
 
     // InputManager.INJECT_INPUT_EVENT_MODE_*.
     static final int INJECT_ASYNC = 0;
+
+    // WindowManager.DISPLAY_IME_POLICY_HIDE (API 31).
+    static final int IME_POLICY_HIDE = 2;
 
     private static Context systemContext;
     private static Object inputManager;
@@ -49,6 +54,8 @@ final class Hidden {
     private static Method setDisplayId;
     private static Method setActionButton;
     private static Field taskDisplayId;
+    private static Object windowManager;
+    private static Method setDisplayImePolicy;
 
     /** The system context of this process, creating the ActivityThread if needed. */
     static synchronized Context systemContext() throws ReflectiveOperationException {
@@ -122,6 +129,28 @@ final class Hidden {
             setActionButton.invoke(event, button);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("MotionEvent.setActionButton is unavailable", e);
+        }
+    }
+
+    /**
+     * IWindowManager.setDisplayImePolicy (API 31+). Needs INTERNAL_SYSTEM_WINDOW
+     * (shell and system have it) and a trusted display.
+     */
+    static synchronized void setDisplayImePolicy(int displayId, int policy)
+            throws ReflectiveOperationException {
+        if (setDisplayImePolicy == null) {
+            windowManager = Class.forName("android.view.WindowManagerGlobal")
+                    .getMethod("getWindowManagerService").invoke(null);
+            if (windowManager == null) {
+                throw new ReflectiveOperationException("no window manager service");
+            }
+            setDisplayImePolicy = Class.forName("android.view.IWindowManager")
+                    .getMethod("setDisplayImePolicy", int.class, int.class);
+        }
+        try {
+            setDisplayImePolicy.invoke(windowManager, displayId, policy);
+        } catch (InvocationTargetException e) {
+            throw unwrap(e);
         }
     }
 

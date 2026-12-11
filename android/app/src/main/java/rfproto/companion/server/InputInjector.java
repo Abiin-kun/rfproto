@@ -253,24 +253,32 @@ final class InputInjector {
 
     // ---- keys and text ----
 
-    /** Keys that would act on the phone itself rather than on this display. */
-    private static boolean blocked(int code) {
+    /**
+     * Keys passed on to a PC window: typing, editing, navigation, function and
+     * numpad keys, plus volume and media playback, which act on the phone as a
+     * whole on purpose. Everything else is dropped, because Android acts on it
+     * for the whole phone whatever display it is sent to: power, camera and
+     * focus, call keys, microphone mute, screenshot (SysRq), app-launch keys,
+     * assistant, search, notifications, brightness, the Meta (Windows) key.
+     */
+    static boolean allowed(int code) {
+        if ((code >= KeyEvent.KEYCODE_0 && code <= KeyEvent.KEYCODE_DPAD_CENTER)
+                || (code >= KeyEvent.KEYCODE_A && code <= KeyEvent.KEYCODE_SPACE)
+                || (code >= KeyEvent.KEYCODE_ENTER && code <= KeyEvent.KEYCODE_AT)
+                || (code >= KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && code <= KeyEvent.KEYCODE_MEDIA_FAST_FORWARD)
+                || (code >= KeyEvent.KEYCODE_ESCAPE && code <= KeyEvent.KEYCODE_SCROLL_LOCK)
+                || (code >= KeyEvent.KEYCODE_BREAK && code <= KeyEvent.KEYCODE_MEDIA_PAUSE)
+                || (code >= KeyEvent.KEYCODE_F1 && code <= KeyEvent.KEYCODE_VOLUME_MUTE)) {
+            return true;
+        }
         switch (code) {
-            case KeyEvent.KEYCODE_POWER:
-            case KeyEvent.KEYCODE_SLEEP:
-            case KeyEvent.KEYCODE_SOFT_SLEEP:
-            case KeyEvent.KEYCODE_WAKEUP:
-            case KeyEvent.KEYCODE_APP_SWITCH:
-            case KeyEvent.KEYCODE_ALL_APPS:
-            case KeyEvent.KEYCODE_ASSIST:
-            case KeyEvent.KEYCODE_VOICE_ASSIST:
-            case KeyEvent.KEYCODE_SEARCH:
-            case KeyEvent.KEYCODE_NOTIFICATION:
-            case KeyEvent.KEYCODE_SYSRQ:
-            case KeyEvent.KEYCODE_BRIGHTNESS_DOWN:
-            case KeyEvent.KEYCODE_BRIGHTNESS_UP:
-            case KeyEvent.KEYCODE_META_LEFT:
-            case KeyEvent.KEYCODE_META_RIGHT:
+            case KeyEvent.KEYCODE_BACK:
+            case KeyEvent.KEYCODE_VOLUME_UP:
+            case KeyEvent.KEYCODE_VOLUME_DOWN:
+            case KeyEvent.KEYCODE_PLUS:
+            case KeyEvent.KEYCODE_MENU:
+            case KeyEvent.KEYCODE_PAGE_UP:
+            case KeyEvent.KEYCODE_PAGE_DOWN:
                 return true;
             default:
                 return false;
@@ -286,7 +294,7 @@ final class InputInjector {
             }
             return;
         }
-        if (blocked(code) || code <= 0 || code > KeyEvent.getMaxKeyCode()) {
+        if (!allowed(code)) {
             return;
         }
         // Meta (Windows key) combinations are system shortcuts on the phone.

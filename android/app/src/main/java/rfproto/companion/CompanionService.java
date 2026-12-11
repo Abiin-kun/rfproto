@@ -411,6 +411,9 @@ public final class CompanionService extends Service implements Platform, ServerL
 
     @Override
     public String audioUnavailable() {
+        if (!new Prefs(this).pcAudio()) {
+            return "phone sound is turned off in the companion app";
+        }
         JSONObject h = hello;
         if (link == null || h == null) {
             return "the privileged server is not running";
